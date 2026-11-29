@@ -1,0 +1,17 @@
+.git
+.gitignore
+.venv
+venv
+ENV
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache
+.coverage
+htmlcov
+.DS_Store
+Thumbs.db
+*.log
+mlruns
+mlartifacts

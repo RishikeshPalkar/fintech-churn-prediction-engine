@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  churn-platform:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: bank-churn-platform:latest
+    container_name: bank_churn_app
+    ports:
+      - "8501:8501"   # Streamlit Dashboard
+      - "8000:8000"   # FastAPI Endpoint (Phase 4)
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DB_HOST=localhost
+      - DB_NAME=churn_db
+      - DB_USER=postgres
+    restart: unless-stopped
