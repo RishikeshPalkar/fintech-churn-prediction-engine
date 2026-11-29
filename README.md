@@ -13,6 +13,22 @@ An enterprise-grade, end-to-end Machine Learning, Business Intelligence, and API
 
 ---
 
+## ⚡ Quickstart (Run in 30 Seconds with Docker)
+
+```bash
+# Clone
+git clone https://github.com/RishikeshPalkar/fintech-churn-prediction-engine.git
+cd fintech-churn-prediction-engine
+
+# Run with Docker Compose
+docker compose up --build -d
+
+# Web Dashboard:  http://localhost:8501
+# API Swagger Docs: http://localhost:8000/docs
+```
+
+---
+
 ## 📌 Project Milestones & Completion Matrix
 
 | Phase | Milestone | Core Tech Stack | Deliverables | Status |
@@ -176,12 +192,15 @@ tests/test_model.py::test_model_prediction_range PASSED                  [100%]
 A unified container runs both the **Streamlit Dashboard** and the **FastAPI Service**:
 
 ```bash
-# 1. Build and run container
+# Clone
+git clone https://github.com/RishikeshPalkar/fintech-churn-prediction-engine.git
+cd fintech-churn-prediction-engine
+
+# Run with Docker Compose
 docker compose up --build -d
 
-# 2. Access services:
-# - Streamlit Web Dashboard: http://localhost:8501
-# - FastAPI Swagger Docs:     http://localhost:8000/docs
+# Web Dashboard:  http://localhost:8501
+# API Swagger Docs: http://localhost:8000/docs
 ```
 
 ---
