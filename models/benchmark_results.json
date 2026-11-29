@@ -1,0 +1,54 @@
+[
+  {
+    "Model": "XGBoost_SMOTE",
+    "ROC_AUC": 0.8624,
+    "PR_AUC": 0.7176,
+    "F1_Default": 0.6442,
+    "Recall_Default": 0.5872,
+    "Cost_Default_USD": 15200,
+    "Optimal_Threshold": 0.1,
+    "Recall_Optimal": 0.9066,
+    "F1_Optimal": 0.4923,
+    "Min_Cost_USD": -213450,
+    "Net_Savings_USD": 228650
+  },
+  {
+    "Model": "Random_Forest",
+    "ROC_AUC": 0.8598,
+    "PR_AUC": 0.6827,
+    "F1_Default": 0.6154,
+    "Recall_Default": 0.6683,
+    "Cost_Default_USD": -45350,
+    "Optimal_Threshold": 0.11,
+    "Recall_Optimal": 0.9877,
+    "F1_Optimal": 0.3847,
+    "Min_Cost_USD": -251550,
+    "Net_Savings_USD": 206200
+  },
+  {
+    "Model": "XGBoost",
+    "ROC_AUC": 0.8576,
+    "PR_AUC": 0.7115,
+    "F1_Default": 0.61,
+    "Recall_Default": 0.7052,
+    "Cost_Default_USD": -73250,
+    "Optimal_Threshold": 0.1,
+    "Recall_Optimal": 0.9656,
+    "F1_Optimal": 0.4137,
+    "Min_Cost_USD": -242600,
+    "Net_Savings_USD": 169350
+  },
+  {
+    "Model": "Logistic_Regression",
+    "ROC_AUC": 0.7887,
+    "PR_AUC": 0.5436,
+    "F1_Default": 0.5082,
+    "Recall_Default": 0.688,
+    "Cost_Default_USD": -50850,
+    "Optimal_Threshold": 0.1,
+    "Recall_Optimal": 0.9975,
+    "F1_Optimal": 0.3438,
+    "Min_Cost_USD": -246150,
+    "Net_Savings_USD": 195300
+  }
+]

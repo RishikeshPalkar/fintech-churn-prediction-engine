@@ -103,12 +103,13 @@ if selected_activity is not None:
     df = df[df["is_active_member"] == selected_activity]
 
 # -----------------------------------------------------------------------------
-# Top Navigation Tabs (Replicating Power BI 2-Page Executive & Drill-Down)
+# Top Navigation Tabs (Replicating Power BI 2-Page Executive & Drill-Down + ML Engine)
 # -----------------------------------------------------------------------------
-tab1, tab2, tab3 = st.tabs([
+tab1, tab2, tab3, tab4 = st.tabs([
     "🏛️ Page 1: Executive Overview & Risk",
     "🔍 Page 2: Drill-Down & Behavioral Drivers",
-    "🎯 Page 3: Retention Simulator & Watchlist"
+    "🎯 Page 3: Retention Simulator & Watchlist",
+    "🤖 Page 4: ML Inference & SHAP Drivers"
 ])
 
 # -----------------------------------------------------------------------------
@@ -397,3 +398,85 @@ with tab3:
         file_name="bank_priority_retention_watchlist.csv",
         mime="text/csv"
     )
+
+# -----------------------------------------------------------------------------
+# PAGE 4: ML INFERENCE ENGINE & SHAP EXPLAINABILITY
+# -----------------------------------------------------------------------------
+with tab4:
+    st.subheader("🤖 Production ML Model Scoring & Explainability")
+    st.caption("Live probability scoring with the Champion XGBoost+SMOTE pipeline and SHAP attribution")
+
+    import joblib
+    MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "best_churn_model.joblib"
+    SHAP_SUMMARY_PATH = Path(__file__).resolve().parent / "shap_summary.png"
+    SHAP_BAR_PATH = Path(__file__).resolve().parent / "shap_importance_bar.png"
+
+    ml_col1, ml_col2 = st.columns([1, 1])
+
+    with ml_col1:
+        st.markdown("#### 🧪 Live Customer Risk Evaluator")
+        with st.form("ml_predict_form"):
+            f_col1, f_col2 = st.columns(2)
+            with f_col1:
+                in_credit = st.number_input("Credit Score", min_value=300, max_value=850, value=650)
+                in_geo = st.selectbox("Geography", ["France", "Germany", "Spain"], index=1)
+                in_gender = st.selectbox("Gender", ["Female", "Male"])
+                in_age = st.slider("Age", 18, 95, 48)
+                in_tenure = st.slider("Tenure (Years)", 0, 10, 4)
+            with f_col2:
+                in_balance = st.number_input("Balance ($)", min_value=0.0, value=115000.0, step=1000.0)
+                in_products = st.selectbox("Number of Products", [1, 2, 3, 4], index=2)
+                in_card = st.selectbox("Has Credit Card?", [1, 0], format_func=lambda x: "Yes" if x == 1 else "No")
+                in_active = st.selectbox("Is Active Member?", [0, 1], format_func=lambda x: "Active" if x == 1 else "Inactive")
+                in_salary = st.number_input("Estimated Salary ($)", min_value=0.0, value=92000.0, step=1000.0)
+
+            submitted = st.form_submit_button("⚡ Evaluate Churn Risk")
+
+        if submitted and MODEL_PATH.exists():
+            from src.features import derive_features, ALL_MODEL_FEATURES
+            art = joblib.load(MODEL_PATH)
+            pipe = art["pipeline"]
+            opt_thresh = art.get("optimal_threshold", 0.40)
+
+            sample_df = pd.DataFrame([{
+                "credit_score": in_credit,
+                "geography": in_geo,
+                "gender": in_gender,
+                "age": in_age,
+                "tenure": in_tenure,
+                "balance": in_balance,
+                "num_of_products": in_products,
+                "has_credit_card": in_card,
+                "is_active_member": in_active,
+                "estimated_salary": in_salary
+            }])
+            df_scored = derive_features(sample_df)
+            prob = float(pipe.predict_proba(df_scored[ALL_MODEL_FEATURES])[0][1])
+
+            st.markdown("---")
+            st.markdown("#### 🎯 Prediction Results")
+            res_c1, res_c2 = st.columns(2)
+            with res_c1:
+                st.metric("Estimated Churn Probability", f"{prob*100:.1f}%")
+            with res_c2:
+                if prob >= 0.60:
+                    st.error("🚨 Risk Status: HIGH RISK (Likely to Churn)")
+                elif prob >= 0.35:
+                    st.warning("⚠️ Risk Status: MEDIUM RISK (At-Risk)")
+                else:
+                    st.success("✅ Risk Status: LOW RISK (Stable Customer)")
+
+            if prob >= 0.60:
+                st.info("💡 **Recommended Banker Action**: Urgent: Assign Senior Relationship Manager, schedule direct phone outreach, and offer deposit fee waiver.")
+            elif prob >= 0.35:
+                st.info("💡 **Recommended Banker Action**: Moderate: Trigger targeted email retention workflow with promotional interest rate bonus.")
+            else:
+                st.info("💡 **Recommended Banker Action**: Standard: Good candidate for premium card tier cross-sell.")
+
+    with ml_col2:
+        st.markdown("#### 🧠 Model Explainability (SHAP)")
+        if SHAP_SUMMARY_PATH.exists():
+            st.image(str(SHAP_SUMMARY_PATH), caption="Global SHAP Beeswarm Plot: Feature Impact on Customer Churn Probability", use_container_width=True)
+        if SHAP_BAR_PATH.exists():
+            st.image(str(SHAP_BAR_PATH), caption="Top 14 Drivers of Bank Customer Churn Ranked by Mean |SHAP|", use_container_width=True)
+

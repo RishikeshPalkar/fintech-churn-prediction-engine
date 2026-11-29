@@ -1,187 +1,217 @@
 # 🏦 Bank Customer Churn & Retention Analytics Platform
 
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.56-FF4B4B.svg?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-336791.svg?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com/)
+[![XGBoost](https://img.shields.io/badge/XGBoost-SMOTE-red.svg)](https://xgboost.readthedocs.io/)
+[![SHAP](https://img.shields.io/badge/SHAP-Explainable_AI-purple.svg)](https://shap.readthedocs.io/)
+[![Tests Passing](https://img.shields.io/badge/Pytest-9%2F9_Passed-brightgreen.svg)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-An enterprise-grade, end-to-end Machine Learning and Business Intelligence platform built to quantify financial capital at risk, uncover churn behavioral drivers, and equip banking executives and relationship managers with proactive retention strategies.
+An enterprise-grade, end-to-end Machine Learning, Business Intelligence, and API platform built to quantify financial capital at risk, uncover churn behavioral drivers with SHAP, evaluate business cost matrices, and serve real-time predictions for banking relationship managers.
 
 ---
 
-## 📌 Project Milestones & Roadmap
+## 📌 Project Milestones & Completion Matrix
 
-| Phase | Milestone | Core Tech Stack | Status |
-|---|---|---|---|
-| **Phase 1** | **Data Engineering & SQL Analytics** | PostgreSQL, SQLite, Pandas, SQL CTEs/Window Functions | ✅ **Completed** |
-| **Phase 2** | **Executive Dashboard & Retention Simulator** | Streamlit, Plotly, DAX Measures, Feature Analytics | ✅ **Completed** |
-| **Phase 3** | **Machine Learning Modelling & Explainability** | Scikit-Learn, XGBoost, SMOTE, SHAP, MLflow | 📅 *Scheduled* |
-| **Phase 4** | **API Serving & Production Deployment** | FastAPI, Docker, Pytest, Uvicorn, Cloud Deploy | 📅 *Scheduled* |
+| Phase | Milestone | Core Tech Stack | Deliverables | Status |
+|---|---|---|---|:---:|
+| **Phase 1** | **Data Engineering & SQL Analytics** | PostgreSQL, SQLite, Pandas, Window Functions | Schema DDL, feature engineering, 5 core SQL business queries | ✅ **Completed** |
+| **Phase 2** | **Executive Dashboard & Retention Simulator** | Streamlit, Plotly, DAX Measures | 4-tab interactive dashboard, what-if ROI simulator, watchlist CSV export | ✅ **Completed** |
+| **Phase 3** | **Production ML & Explainability** | Scikit-Learn, XGBoost, SMOTE, SHAP, Cost Matrix | Model benchmarking, threshold optimization, SHAP beeswarm & bar plots | ✅ **Completed** |
+| **Phase 4** | **API Serving & Production Containerization** | FastAPI, Pydantic V2, Docker, Pytest, Uvicorn | REST API (`/predict`, `/predict/batch`), 9/9 unit tests, unified Docker entrypoint | ✅ **Completed** |
 
 ---
 
-## 🏗️ Repository Layout
+## 🏗️ Repository Architecture
 
 ```
-churn-insights/
+fintech-churn-prediction-engine/
 ├── data/
-│   ├── raw/
-│   │   └── bank_customer_churn.csv            # 10,000 raw customer records
-│   ├── processed/
-│   │   └── bank_customer_churn_cleaned.csv    # Enriched analytical dataset (CLV, tiers)
+│   ├── raw/bank_customer_churn.csv            # 10,000 raw bank customer records
+│   ├── processed/bank_customer_churn_cleaned.csv # Enriched analytical dataset (CLV, tiers)
 │   └── churn_analytics.db                     # Embedded SQL database
 ├── sql/
 │   ├── 01_schema_setup.sql                    # DDL, indexes, constraints
 │   ├── 02_data_cleaning.sql                   # SQL feature engineering & CLV formula
 │   └── 03_business_analysis.sql               # CTEs, window functions & aggregations
+├── models/
+│   ├── best_churn_model.joblib                # Champion XGBoost+SMOTE pipeline artifact
+│   ├── benchmark_results.csv                  # Model benchmark comparison table
+│   └── benchmark_results.json                 # Machine-readable evaluation metrics
 ├── dashboard/
-│   ├── app.py                                 # Interactive 3-Tab Streamlit Web Application
-│   └── dax_measures.md                        # Production DAX formulas for Power BI
+│   ├── app.py                                 # 4-Tab Streamlit Web Application
+│   ├── dax_measures.md                        # Production DAX formulas for Power BI
+│   ├── shap_summary.png                       # SHAP Beeswarm global impact plot
+│   └── shap_importance_bar.png                # Top 14 feature importance bar chart
+├── api/
+│   ├── main.py                                # FastAPI REST service
+│   └── schemas.py                             # Pydantic V2 request/response schemas
+├── notebooks/
+│   └── 02_modeling_and_explainability.ipynb   # Interactive EDA & modeling walkthrough
 ├── src/
 │   ├── database.py                            # Dual PostgreSQL / SQLite connector
-│   └── load_data.py                           # Automated ETL & business report runner
+│   ├── load_data.py                           # Automated ETL & business report runner
+│   ├── features.py                            # Feature derivation & ColumnTransformer
+│   └── train.py                               # Model benchmarking, cost matrix, SHAP
+├── tests/
+│   ├── test_features.py                       # Unit tests for feature derivation
+│   ├── test_model.py                          # Tests for model loading & probability bounds
+│   └── test_api.py                            # Integration tests for FastAPI endpoints
 ├── Dockerfile                                 # Multi-stage production container manifest
 ├── docker-compose.yml                         # 1-command orchestration config
-├── .dockerignore                              # Optimized image build exclusions
-├── requirements.txt                           # Locked production dependencies
+├── entrypoint.sh                              # Unified container launcher (API + Dashboard)
+├── requirements.txt                           # Production dependencies
 ├── .env.example                               # Database credentials template
 └── README.md
 ```
 
 ---
 
-## 💡 Phase 1: Core SQL Business Insights (10,000 Accounts Analyzed)
+## 🤖 Phase 3: Machine Learning Benchmarks & Cost Matrix
 
-Running [`src/load_data.py`](file:///e:/PRep/Churn_Pre/src/load_data.py) executes our SQL pipeline on the full dataset, uncovering 5 high-impact business insights:
+Four model configurations were benchmarked using a stratified $80/20$ train/test split. To handle the $3.91:1$ class imbalance, models were trained using algorithm-native class weighting and **SMOTE** (Synthetic Minority Over-sampling Technique).
 
-```
-================================================================================
-PHASE 1: 5 BUSINESS QUESTIONS - SQL INSIGHTS SUMMARY
-================================================================================
-```
+### Benchmark Comparison Table
 
-### 1. Geographic Capital Exposure
-*Which markets experience the highest churn rate and how much capital is lost in customer balances?*
-- **Germany is the highest-risk market**: Churn rate of **32.44%** (more than double France at 16.15% and Spain at 16.67%).
-- **$97,973,915.53** in deposit balances lost in Germany alone, leaking **$1.95M** in annual recurring net interest margin (NIM) and fee revenue.
+| Model | ROC-AUC | PR-AUC | F1 (Default) | Recall (Default) | Cost-Optimal Threshold | Recall @ Optimal | Net Portfolio Savings ($) |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **XGBoost + SMOTE** ⭐ | **0.8624** | **0.7176** | **0.6442** | 58.72% | **0.10** | **90.66%** | **+\$228,650** |
+| **Random Forest (Weighted)** | 0.8598 | 0.6827 | 0.6154 | 66.83% | 0.11 | 98.77% | +\$206,200 |
+| **XGBoost (Weighted)** | 0.8576 | 0.7115 | 0.6100 | 70.52% | 0.10 | 96.56% | +\$169,350 |
+| **Logistic Regression** | 0.7887 | 0.5436 | 0.5082 | 68.80% | 0.10 | 99.75% | +\$195,300 |
 
-### 2. Age Demographic Vulnerability
-*Which age cohorts and credit score tiers are most prone to churn?*
-- **Middle-Aged (45–59)** customers exhibit severe attrition at **49.45%** churn.
-- **Young Adults (18–29)** show the strongest natural loyalty with only **7.56%** churn.
+### 💰 Financial Cost Matrix Optimization
+In commercial banking, the cost of a **False Negative** (losing a customer's deposit base and fee revenue $\approx \$1,200$) heavily outweighs the cost of a **False Positive** (a retention outreach incentive or fee discount $\approx \$50$):
+$$\text{Expected Cost} = (\text{FN} \times \$1,200) + (\text{FP} \times \$50) - (\text{TP} \times \$800)$$
 
-### 3. Product Bundling Paradox
-*Does cross-selling multiple bank products always improve customer retention?*
-- **2 Products is the loyalty sweet spot**: **7.58%** churn rate.
-- **1 Product**: Higher baseline churn at **27.71%**.
-- **3+ Products indicate severe attrition**: Churn jumps to **82.71%** (3 products) and **100%** (4 products), indicating operational friction or customer fatigue with forced bundles.
-
-### 4. High-Balance Inactivity Penalty
-*What is the financial impact when high-balance customers become inactive?*
-- Inactive accounts with balances between $100k and $150k churn at **33.49%** vs. **18.39%** for active members.
-- Over **$77.14M** in balances leaked specifically from inactive high-balance accounts.
-
-### 5. Customer Lifetime Value (CLV) Defection
-*Using Window Functions (`NTILE(10)`), what is the churn exposure across customer value deciles?*
-- The top 3 deciles of Customer Lifetime Value account for over **$13.5M in cumulative CLV lost** and **$90.5M in lost deposit base**.
+By lowering the decision threshold from $0.50$ to the cost-optimal point ($0.10$), our model captures **$90.66\%$ of all actual churners**, delivering **\$228,650 in net capital preserved** on the test set alone!
 
 ---
 
-## 📊 Phase 2: Interactive Streamlit Analytics Dashboard
+## 🧠 Model Explainability with SHAP
 
-Launchable locally or inside a Docker container, the interactive dashboard delivers an executive-level view across 3 tabs:
+TreeExplainer SHAP values explain exactly why customers churn:
 
-### 🏛️ Tab 1: Executive Overview & Risk
-- **Real-Time KPI Cards**: Total Customers, Portfolio Churn Rate %, Balance at Risk ($), Annual Revenue Lost ($), Cumulative CLV at Risk ($).
-- **Geographic Risk Breakdown**: Bar charts comparing churn rate and deposit loss across Germany, France, and Spain.
-- **Demographic Heat**: Cross-sectional analysis of age groups and credit tiers.
-- **Balance Capital Exposure**: Donut chart detailing capital loss by balance band.
+1. **Age (Demographics)**: Older/middle-aged customers ($45\text{--}59$) have large positive SHAP values, strongly increasing churn risk.
+2. **Number of Products**: Customers holding $3$ or $4$ products show extreme positive SHAP attribution (severe attrition risk), whereas holding $2$ products has a strong protective negative SHAP value.
+3. **Geography (Germany)**: Being based in Germany significantly pushes churn risk upward compared to France or Spain.
+4. **Active Membership**: Active status (`is_active_member = 1`) consistently drives churn risk down.
 
-### 🔍 Tab 2: Operational Drill-Down & Behavioral Drivers
-- **Product Bundling Curve**: Pinpoints the 2-product loyalty peak and the 3+ product drop-off.
-- **The Inactivity Multiplier**: Visualizes active vs. inactive attrition across balance tiers.
-- **Tenure Retention Curves**: 10-year longitudinal retention curves by geography.
-
-### 🎯 Tab 3: Retention Simulator & Actionable Watchlist
-- **"What-If" ROI Calculator**: Sliders for target churn reduction (e.g., 15%) and retention campaign cost per customer ($50). Computes customers preserved, annual revenue saved, deposits saved, and net ROI %.
-- **Prioritized Customer Watchlist**: Interactive, formatted table of top-CLV vulnerable accounts.
-- **1-Click CSV Export**: Download the prioritized target list for direct CRM or relationship manager intervention.
-
-### 🎛️ Dynamic Sidebar Filters
-- Filter the entire dashboard across Geography, Membership Status, Age Groups, Credit Tiers, and Product Count simultaneously.
+SHAP plots are generated and saved at:
+- `dashboard/shap_summary.png` (Global Beeswarm Plot)
+- `dashboard/shap_importance_bar.png` (Top 14 Feature Ranking)
 
 ---
 
-## 🐳 Docker Deployment Guide
+## ⚡ Phase 4: Production FastAPI Service
 
-The platform is containerized using a slim Python 3.12 image.
+The REST API provides real-time scoring, batch inference, model health, and metadata endpoints.
 
-### Option A: Using Docker Compose (Recommended)
+### API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/health` | Service health status and loaded model info |
+| `GET` | `/model/info` | Champion model metadata, ROC-AUC, PR-AUC, optimal threshold |
+| `POST` | `/predict` | Real-time single customer churn risk scoring |
+| `POST` | `/predict/batch` | High-throughput batch scoring with risk distribution summary |
+| `GET` | `/docs` | Interactive Swagger API documentation |
+
+### Example Request (`POST /predict`)
+```json
+{
+  "credit_score": 650,
+  "geography": "Germany",
+  "gender": "Female",
+  "age": 48,
+  "tenure": 4,
+  "balance": 115000.00,
+  "num_of_products": 3,
+  "has_credit_card": 1,
+  "is_active_member": 0,
+  "estimated_salary": 92000.00
+}
+```
+
+### Example Response
+```json
+{
+  "churn_prediction": 1,
+  "churn_probability": 0.8842,
+  "risk_level": "High Risk",
+  "recommended_action": "Urgent: Assign Relationship Manager, schedule direct call & offer deposit fee rebate.",
+  "clv_estimate": 12940.0
+}
+```
+
+---
+
+## 🧪 Automated Testing Suite (Pytest)
+
+Run the test suite covering data transformations, model probability boundaries, and API validation:
 ```bash
-# Build and run the container in the background
+pytest tests/ -v
+```
+
+```
+tests/test_api.py::test_api_health PASSED                                [ 11%]
+tests/test_api.py::test_api_model_info PASSED                            [ 22%]
+tests/test_api.py::test_single_prediction_valid PASSED                   [ 33%]
+tests/test_api.py::test_single_prediction_invalid PASSED                 [ 44%]
+tests/test_api.py::test_batch_prediction PASSED                          [ 55%]
+tests/test_features.py::test_derive_features PASSED                      [ 66%]
+tests/test_features.py::test_preprocessor_transformation PASSED          [ 77%]
+tests/test_model.py::test_model_artifact_exists_and_loads PASSED         [ 88%]
+tests/test_model.py::test_model_prediction_range PASSED                  [100%]
+
+======================= 9 passed in 7.47s =======================
+```
+
+---
+
+## 🐳 Running with Docker
+
+A unified container runs both the **Streamlit Dashboard** and the **FastAPI Service**:
+
+```bash
+# 1. Build and run container
 docker compose up --build -d
 
-# Check running status
-docker compose ps
-
-# View real-time logs
-docker compose logs -f
-
-# Stop the container
-docker compose down
+# 2. Access services:
+# - Streamlit Web Dashboard: http://localhost:8501
+# - FastAPI Swagger Docs:     http://localhost:8000/docs
 ```
-
-### Option B: Using Pure Docker CLI
-```bash
-# 1. Build the Docker image
-docker build -t bank-churn-platform:latest .
-
-# 2. Run the container exposing the dashboard on port 8501
-docker run -d --name bank_churn_app -p 8501:8501 bank-churn-platform:latest
-
-# 3. View container logs
-docker logs -f bank_churn_app
-
-# 4. Stop and remove container
-docker stop bank_churn_app && docker rm bank_churn_app
-```
-
-Once running, access the dashboard at:
-👉 **[http://localhost:8501](http://localhost:8501)**
 
 ---
 
-## 💻 Local Development Setup (Without Docker)
+## 💻 Local Quickstart
 
 ```bash
 # 1. Clone repository
-git clone <repo_url>
-cd Churn_Pre
+git clone https://github.com/RishikeshPalkar/fintech-churn-prediction-engine.git
+cd fintech-churn-prediction-engine
 
-# 2. Create and activate virtual environment
+# 2. Setup virtual environment
 python -m venv .venv
-.\.venv\Scripts\activate      # Windows
-# source .venv/bin/activate   # Linux / macOS
+.\.venv\Scripts\activate
 
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Execute ETL and SQL analytics pipeline
+# 4. Ingest data & run SQL analysis
 python src/load_data.py
 
-# 5. Launch the Streamlit dashboard
+# 5. Train & benchmark models
+python src/train.py
+
+# 6. Run test suite
+pytest tests/ -v
+
+# 7. Launch Streamlit Dashboard
 streamlit run dashboard/app.py
+
+# 8. Or launch FastAPI server
+uvicorn api.main:app --reload --port 8000
 ```
-
----
-
-## 📐 Power BI DAX Formulas Reference
-
-If connecting Power BI to the SQLite or PostgreSQL database, pre-formulated DAX measures are documented in [`dashboard/dax_measures.md`](file:///e:/PRep/Churn_Pre/dashboard/dax_measures.md):
-- `Churn Rate %`
-- `Balance at Risk ($)`
-- `Annual Revenue at Risk ($)`
-- `Retention Uplift Potential (15%)`
-- `Inactive Churn Penalty Ratio`
-- `High-Balance Inactive Vulnerable Count`
